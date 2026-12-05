@@ -80,7 +80,7 @@ return h||(S.items.length?'<div class="mu">No match.</div>':'<div class="mu">No 
 function page(i){var it=S.items[i];if(!it){location.hash="home";return}var l=bf(it.n),s=stats(l);
 var h='<p><a href="#home">← All fabrics</a></p><div class="c"><h2>'+esc(it.n)+'</h2>';
 h+='<div class="k"><div><span class="mu">Paper avg</span><b>'+(it.p?f2(it.p):"—")+'</b></div><div><span class="mu">My avg</span><b>'+(it.o>0?f2(it.o)+" ✎":s?f2(s.avg):"—")+'</b></div><div><span class="mu">Meters bought</span><b>'+f2(sum(l.map(function(b){return b.mt})))+'</b></div><div><span class="mu">Total spent (AED)</span><b>'+f2(sum(l.map(function(b){return b.pr*b.mt})))+'</b></div></div>';
-h+='<div class="row noprint" style="margin-bottom:10px"><div><label>Set the average manually (AED)</label><input id="ov" type="number" step="0.01" min="0" inputmode="decimal" value="'+(it.o>0?it.o:"")+'"></div><button id="sa" class="o">Save average</button><button id="au" class="o">Use automatic</button></div>';
+h+='<div class="row noprint" style="margin-bottom:10px"><div><label>Set the average manually (AED)</label><input id="ov" type="number" step="0.01" min="0" inputmode="decimal" value="'+(it.o>0?it.o:"")+'"></div><button id="sa" class="o">Save average</button><button id="au" class="o">Use automatic</button><button id="df" class="x" style="margin-left:auto">Delete fabric</button></div>';
 if(s){h+='<h2>Companies, cheapest first</h2><div class="sc"><table><tbody>';s.cs.forEach(function(c,j){var k=s.cs.length>1?(j===0?"lo":j===s.cs.length-1?"hi":""):"";h+='<tr><td>'+esc(c.co)+'</td><td class="'+k+'">'+f2(c.avg)+'</td><td class="mu">'+c.n+' purchase'+(c.n>1?"s":"")+(j===0&&s.cs.length>1?" · cheapest":j===s.cs.length-1&&s.cs.length>1?" · most expensive":"")+'</td></tr>'});h+='</tbody></table></div>'}
 h+='</div><div class="c noprint"><h2>Add purchase</h2><div class="f"><div><label>Company</label><input id="co" list="cl" value="'+esc(lc)+'"></div><div><label>Pcs (rolls)</label><input id="pc" type="number" min="0" inputmode="decimal"></div><div><label>Meters</label><input id="mt" type="number" step="0.01" min="0" inputmode="decimal"></div><div><label>Price AED / m</label><input id="pr" type="number" step="0.01" min="0" inputmode="decimal"></div><div><label>Date</label><input id="dt" type="date" value="'+ld+'"></div><div><label>Bill no.</label><input id="bl"></div></div><div class="row" style="margin-top:10px"><button id="ad">Add</button><span class="msg" id="msg"></span></div>'+dlists()+'</div>';
 h+='<div class="c"><h2>Purchase sheet</h2><div class="sc"><table><thead><tr><th>Company</th><th>Pcs</th><th>Meters</th><th>Price</th><th>Total</th><th>Date</th><th>Bill no.</th><th></th></tr></thead><tbody>';
@@ -92,6 +92,7 @@ h=h.slice(0,s1)+h.slice(s2);h=h.replace('</p><div class="c"><h2>','</p>'+card+'<
 $("v").innerHTML=h;
 (lc?$("pc"):$("co")).focus();
 $("sa").onclick=function(){it.o=parseFloat($("ov").value)||0;sv();page(i)};$("au").onclick=function(){it.o=0;sv();page(i)};
+$("df").onclick=function(){if(!confirm("Delete "+it.n+" and its "+l.length+" purchases? This cannot be undone."))return;S.buys=S.buys.filter(function(x){return x.f!==it.n});S.items.splice(i,1);sv();location.hash="home"};
 $("ad").onclick=function(){var co=$("co").value.trim().toUpperCase(),pr=parseFloat($("pr").value);if(!co||!(pr>=0)){$("msg").style.color="var(--r)";$("msg").textContent="Company and price are required.";return}
 lc=co;ld=$("dt").value;S.buys.push({id:uid(),f:it.n,co:co,pcs:parseFloat($("pc").value)||0,mt:parseFloat($("mt").value)||0,pr:pr,dt:$("dt").value,bill:$("bl").value.trim()});sv();page(i)};
 $("v").onclick=function(e){var b=e.target.closest("button[data-id]");if(b){S.buys=S.buys.filter(function(p){return String(p.id)!==b.dataset.id});sv();page(i)}};
@@ -148,6 +149,8 @@ async function sync(){if(!sb||!user)return;if(busy){dirty=true;return}busy=true;
 try{cs("Saving…");var cur={};S.buys.forEach(function(b){cur[b.id]=1});
 var del=Array.from(known).filter(function(id){return!cur[id]}),i,j,b;
 for(i=0;i<del.length;i+=50){b=del.slice(i,i+50);await chk(sb.from("purchases").delete().in("id",b));b.forEach(function(id){known.delete(id)})}
+var curI={};S.items.forEach(function(t){if(t.id)curI[t.id]=1});var di=Object.keys(kit).filter(function(id){return!curI[id]});
+for(i=0;i<di.length;i+=50){b=di.slice(i,i+50);await chk(sb.from("items").delete().in("id",b));b.forEach(function(id){delete kit[id]})}
 var ni=[],ui=[];S.items.forEach(function(it){if(!it.id)it.id=uid();if(!(it.id in kit))ni.push(it);else if(kit[it.id]!==ik(it))ui.push(it)});
 for(i=0;i<ni.length;i+=300){b=ni.slice(i,i+300);await chk(sb.from("items").insert(b.map(function(t){return{id:t.id,name:t.n,paper:t.p,override:t.o||0}})));b.forEach(function(t){kit[t.id]=ik(t)})}
 for(j=0;j<ui.length;j++){await chk(sb.from("items").update({paper:ui[j].p,override:ui[j].o||0}).eq("id",ui[j].id));kit[ui[j].id]=ik(ui[j])}
