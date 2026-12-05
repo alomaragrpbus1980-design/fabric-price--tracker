@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fabric Price Tracker</title>
+<script>window.SUPABASE_URL="https://jwshoxlzigoxbaianxmb.supabase.co";window.SUPABASE_KEY="sb_publishable_JO2F8L8IqN4FQ3Q3xIVmfw_s3nlA3a1";</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf7f2;--card:#fff;--tx:#1f1b16;--mu:#756d62;--bd:#e6dfd3;--ac:#8a5a2b;--g:#1d7a46;--r:#b3321f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17140f;--card:#221e17;--tx:#f1ebe0;--mu:#a29886;--bd:#3a3326;--ac:#d9a066;--g:#5fd08c;--r:#ff8672}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif}
+.w{max-width:1050px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:0 0 10px}h2{font-size:18px;margin:0 0 8px}
+.c{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{font-size:12px;color:var(--mu);display:block;margin-bottom:3px}
+input,select{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+button{padding:9px 14px;border:0;border-radius:8px;background:var(--ac);color:#fff;font:inherit;cursor:pointer}
+button.o{background:none;border:1px solid var(--bd);color:var(--tx)}
+button.x{background:none;color:var(--r);padding:2px 8px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.nav{display:flex;gap:6px;margin-bottom:12px}.nav a{padding:8px 14px;border:1px solid var(--bd);border-radius:8px;color:var(--tx);text-decoration:none}.nav a.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+th{font-size:12px;color:var(--mu);font-weight:600}
+tr.m{cursor:pointer}tr.m:hover{background:var(--bg)}
+.lo{color:var(--g);font-weight:600}.hi{color:var(--r);font-weight:600}.mu{color:var(--mu);font-size:12px}
+.k{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.k div{flex:1;min-width:110px;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:8px}
+.k b{display:block;font-size:19px}
+.msg{font-size:13px;min-height:18px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px}
+.it{display:flex;align-items:center;gap:6px;padding:4px 2px;border-bottom:1px solid var(--bd);cursor:pointer;min-width:0}
+.it:hover{background:var(--bg)}.nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.pv{font-weight:700;font-size:13px}.it .qa{padding:0 7px;line-height:20px}
+@media (max-width:640px){.g3{grid-template-columns:1fr}}
+@media print{.g3{grid-template-columns:repeat(3,1fr)!important}#cs{display:none}.nav,button,.noprint{display:none!important}}
+</style></head><body><div class="w">
+<h1>Fabric Price Tracker</h1>
+<div id="bar" class="mu" style="display:none;margin-bottom:6px"><span id="who"></span> · <a href="#" id="so">Sign out</a></div><div class="nav" id="nv" style="display:none"><a href="#home" id="n1">All fabrics</a><a href="#list" id="n3">Price list</a><a href="#report" id="n2">Month report</a><a href="#data" id="n4">Import / Export</a></div>
+<div id="cs" class="mu" style="margin-bottom:8px"></div><div id="v"></div></div>
+<script>
+var S={items:[],buys:[]},tm=null;
+function uid(){return crypto.randomUUID()}
+function sv(){clearTimeout(tm);tm=setTimeout(sync,500)}
+var $=function(i){return document.getElementById(i)};
+function f2(n){return(+n).toFixed(2)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sum(a){return a.reduce(function(x,y){return x+y},0)}
+function bf(n){return S.buys.filter(function(b){return b.f===n})}
+function stats(l){var by={};l.forEach(function(p){(by[p.co]=by[p.co]||[]).push(p.pr)});
+var cs=Object.keys(by).map(function(c){return{co:c,avg:sum(by[c])/by[c].length,n:by[c].length}}).sort(function(a,b){return a.avg-b.avg});
+return cs.length?{cs:cs,avg:sum(cs.map(function(c){return c.avg}))/cs.length,lo:cs[0],hi:cs[cs.length-1]}:null}
+function dl(name,txt){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([(/\.csv$/.test(name)?"\ufeff":"")+txt],{type:"text/plain"}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function csvRow(a){return a.map(function(v){return'"'+String(v).replace(/"/g,'""')+'"'}).join(",")+"\n"}
+function nav(h){$("n1").className=h==="home"||h[0]==="f"?"on":"";$("n2").className=h==="report"?"on":"";$("n3").className=h==="list"?"on":"";$("n4").className=h==="data"?"on":""}
+function dlists(){var c=[];S.buys.forEach(function(p){if(c.indexOf(p.co)<0)c.push(p.co)});
+return'<datalist id="cl">'+c.map(function(n){return'<option value="'+esc(n)+'">'}).join("")+'</datalist>'}
+var q="";
+var lc="",ld=new Date().toISOString().slice(0,10);
+function quick(){return'<div class="c"><h2>Quick add</h2><div class="f"><div><label>Fabric</label><input id="qf" list="fl" placeholder="Type or pick"></div><div><label>Company</label><input id="qc" list="cl" value="'+esc(lc)+'"></div><div><label>Pcs</label><input id="qp" type="number" min="0" inputmode="decimal"></div><div><label>Meters</label><input id="qm" type="number" step="0.01" min="0" inputmode="decimal"></div><div><label>Price AED / m</label><input id="qr" type="number" step="0.01" min="0" inputmode="decimal"></div><div><label>Date</label><input id="qd" type="date" value="'+ld+'"></div><div><label>Bill no.</label><input id="qb"></div></div><div class="row" style="margin-top:10px"><button id="qa">Add</button><span class="msg" id="qg"></span></div>'+dlists()+'<datalist id="fl">'+S.items.map(function(i){return'<option value="'+esc(i.n)+'">'}).join("")+'</datalist></div>'}
+function bindQuick(){$("qa").onclick=function(){var n=$("qf").value.trim().toUpperCase(),co=$("qc").value.trim().toUpperCase(),pr=parseFloat($("qr").value),m=$("qg");
+var it=S.items.filter(function(i){return i.n.toUpperCase()===n})[0];
+if(!it||!co||!(pr>=0)){m.style.color="var(--r)";m.textContent=!it?"Pick a fabric from the list (or add it first).":"Company and price are required.";return}
+lc=co;ld=$("qd").value;S.buys.push({id:uid(),f:it.n,co:co,pcs:parseFloat($("qp").value)||0,mt:parseFloat($("qm").value)||0,pr:pr,dt:ld,bill:$("qb").value.trim()});sv();
+home();$("qg").style.color="var(--g)";$("qg").textContent="Added "+it.n+" · "+f2(pr);$("qf").focus()}}
+
+function home(){var h=quick()+'<div class="c"><div class="row" style="margin-bottom:10px"><div style="flex:1;min-width:160px"><label>Search fabric</label><input id="q" value="'+esc(q)+'" placeholder="Search…"></div><div><label>New fabric name</label><input id="nn"></div><button id="an" class="o">Add fabric</button></div>';
+var nb=S.buys.length;h+='<div class="k"><div><span class="mu">Fabrics</span><b>'+S.items.length+'</b></div><div><span class="mu">Purchases</span><b>'+nb+'</b></div></div>';
+h+='<div id="tb" class="g3">'+rows()+'</div>';
+h+='<p class="mu">Click + to quick add, or click a name to open its page. The price is your own average from the purchases entered (grey = average from your paper list, no purchases yet).</p></div>';
+$("v").innerHTML=h;bindQuick();$("q").oninput=function(){q=this.value;var p=this.selectionStart;$("tb").innerHTML=rows()};
+$("an").onclick=function(){var n=$("nn").value.trim().toUpperCase();if(!n)return;if(!S.items.some(function(i){return i.n===n}))S.items.push({id:uid(),n:n,p:0});sv();location.hash="f"+S.items.findIndex(function(i){return i.n===n})}}
+function rows(){var h="",u=q.trim().toUpperCase();
+S.items.forEach(function(it,i){if(it.n.toUpperCase().indexOf(u)<0)return;var s=stats(bf(it.n));
+h+='<div class="it" data-i="'+i+'"><button class="o qa" title="Quick add">+</button><span class="nm"><span class="mu">'+(i+1)+'</span> <b>'+esc(it.n)+'</b></span>'+(it.o>0?'<span class="pv">'+f2(it.o)+' <span class="mu">✎</span></span>':s?'<span class="pv">'+f2(s.avg)+'</span>':it.p?'<span class="pv mu">'+f2(it.p)+'</span>':'<span class="pv mu">—</span>')+'</div>'});
+return h||(S.items.length?'<div class="mu">No match.</div>':'<div class="mu">No data yet. Open Import / Export to import your data, or add your first fabric above.</div>')}
+function page(i){var it=S.items[i];if(!it){location.hash="home";return}var l=bf(it.n),s=stats(l);
+var h='<p><a href="#home">← All fabrics</a></p><div class="c"><h2>'+esc(it.n)+'</h2>';
+h+='<div class="k"><div><span class="mu">Paper avg</span><b>'+(it.p?f2(it.p):"—")+'</b></div><div><span class="mu">My avg</span><b>'+(it.o>0?f2(it.o)+" ✎":s?f2(s.avg):"—")+'</b></div><div><span class="mu">Meters bought</span><b>'+f2(sum(l.map(function(b){return b.mt})))+'</b></div><div><span class="mu">Total spent (AED)</span><b>'+f2(sum(l.map(function(b){return b.pr*b.mt})))+'</b></div></div>';
+h+='<div class="row noprint" style="margin-bottom:10px"><div><label>Set the average manually (AED)</label><input id="ov" type="number" step="0.01" min="0" inputmode="decimal" value="'+(it.o>0?it.o:"")+'"></div><button id="sa" class="o">Save average</button><button id="au" class="o">Use automatic</button></div>';
+if(s){h+='<h2>Companies, cheapest first</h2><div class="sc"><table><tbody>';s.cs.forEach(function(c,j){var k=s.cs.length>1?(j===0?"lo":j===s.cs.length-1?"hi":""):"";h+='<tr><td>'+esc(c.co)+'</td><td class="'+k+'">'+f2(c.avg)+'</td><td class="mu">'+c.n+' purchase'+(c.n>1?"s":"")+(j===0&&s.cs.length>1?" · cheapest":j===s.cs.length-1&&s.cs.length>1?" · most expensive":"")+'</td></tr>'});h+='</tbody></table></div>'}
+h+='</div><div class="c noprint"><h2>Add purchase</h2><div class="f"><div><label>Company</label><input id="co" list="cl" value="'+esc(lc)+'"></div><div><label>Pcs (rolls)</label><input id="pc" type="number" min="0" inputmode="decimal"></div><div><label>Meters</label><input id="mt" type="number" step="0.01" min="0" inputmode="decimal"></div><div><label>Price AED / m</label><input id="pr" type="number" step="0.01" min="0" inputmode="decimal"></div><div><label>Date</label><input id="dt" type="date" value="'+ld+'"></div><div><label>Bill no.</label><input id="bl"></div></div><div class="row" style="margin-top:10px"><button id="ad">Add</button><span class="msg" id="msg"></span></div>'+dlists()+'</div>';
+h+='<div class="c"><h2>Purchase sheet</h2><div class="sc"><table><thead><tr><th>Company</th><th>Pcs</th><th>Meters</th><th>Price</th><th>Total</th><th>Date</th><th>Bill no.</th><th></th></tr></thead><tbody>';
+l.slice().sort(function(a,b){return(a.dt||"").localeCompare(b.dt||"")}).forEach(function(b){var cls=s&&s.cs.length>1?(b.pr<=s.lo.avg?"lo":b.pr>=s.hi.avg?"hi":""):"";h+='<tr><td>'+esc(b.co)+'</td><td>'+(b.pcs||"")+'</td><td>'+(b.mt?f2(b.mt):"")+'</td><td class="'+cls+'">'+f2(b.pr)+'</td><td>'+(b.mt?f2(b.pr*b.mt):"")+'</td><td>'+esc(b.dt||"")+'</td><td>'+esc(b.bill||"")+'</td><td><button class="x" data-id="'+b.id+'">delete</button></td></tr>'});
+if(!l.length)h+='<tr><td colspan="8" class="mu">No purchases yet.</td></tr>';
+h+='</tbody></table></div><div class="row noprint" style="margin-top:10px"><button class="o" id="ce">Export this sheet (CSV)</button></div></div>';
+var s1=h.indexOf('<div class="c noprint"><h2>Add purchase</h2>'),s2=h.indexOf('<div class="c"><h2>Purchase sheet</h2>'),card=h.slice(s1,s2).replace('Add purchase</h2>','Add purchase · '+esc(it.n)+'</h2>');
+h=h.slice(0,s1)+h.slice(s2);h=h.replace('</p><div class="c"><h2>','</p>'+card+'<div class="c"><h2>');
+$("v").innerHTML=h;
+(lc?$("pc"):$("co")).focus();
+$("sa").onclick=function(){it.o=parseFloat($("ov").value)||0;sv();page(i)};$("au").onclick=function(){it.o=0;sv();page(i)};
+$("ad").onclick=function(){var co=$("co").value.trim().toUpperCase(),pr=parseFloat($("pr").value);if(!co||!(pr>=0)){$("msg").style.color="var(--r)";$("msg").textContent="Company and price are required.";return}
+lc=co;ld=$("dt").value;S.buys.push({id:uid(),f:it.n,co:co,pcs:parseFloat($("pc").value)||0,mt:parseFloat($("mt").value)||0,pr:pr,dt:$("dt").value,bill:$("bl").value.trim()});sv();page(i)};
+$("v").onclick=function(e){var b=e.target.closest("button[data-id]");if(b){S.buys=S.buys.filter(function(p){return String(p.id)!==b.dataset.id});sv();page(i)}};
+$("ce").onclick=function(){var o=csvRow(["Company","Pcs","Meters","Price","Total","Date","Bill no"]);l.forEach(function(b){o+=csvRow([b.co,b.pcs,b.mt,f2(b.pr),f2(b.pr*b.mt),b.dt,b.bill])});dl(it.n+".csv",o,"text/csv")}}
+function plist(){
+$("v").innerHTML='<div class="c"><h2>Price list</h2><div class="row noprint"><div><label>Month (empty = all time)</label><input type="month" id="pm"></div><button id="pc" class="o">Export CSV</button><button id="pp" class="o">Download printable list</button></div><div id="pl" style="margin-top:12px"></div><p class="mu noprint">Price = average price paid (total AED ÷ meters). Grey = from your paper list, no purchases in this period. Price list: use “Download printable list”, open the file and press Print (compact, 3 columns, fits one A4 page). You can also use the artifact’s Export → PDF.</p></div>';
+function calc(){var m=$("pm").value;return S.items.map(function(it){var l=bf(it.n).filter(function(b){return!m||(b.dt||"").slice(0,7)===m});
+var mt=sum(l.map(function(b){return b.mt})),tot=sum(l.map(function(b){return b.pr*b.mt}));
+var avg=it.o>0?it.o:l.length?(mt?tot/mt:sum(l.map(function(b){return b.pr}))/l.length):it.p;
+return{n:it.n,avg:avg,own:l.length>0||it.o>0,mt:mt,tot:tot}})}
+function draw(){var o=calc();$("pl").innerHTML='<div class="g3">'+o.map(function(r,i){return'<div class="it"><span class="nm"><span class="mu">'+(i+1)+'</span> <b>'+esc(r.n)+'</b></span><span class="pv'+(r.own?"":" mu")+'">'+(r.avg?f2(r.avg):"—")+'</span>'+'</div>'}).join("")+'</div>'}
+draw();$("pm").onchange=draw;
+$("pp").onclick=function(){var o=calc(),m=$("pm").value||"all time";
+var o=o.filter(function(r){return r.avg>0});
+var t='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Price list</title><style>@page{size:A4;margin:8mm}body{font:11px/1.25 Arial,sans-serif;margin:0}h1{font-size:13px;margin:0 0 6px}.g{columns:3;column-gap:14px}.r{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #ddd;padding:1px 0;break-inside:avoid}.r i{font-style:normal;font-weight:bold}</style></head><body><h1>Price list · '+m+' · '+new Date().toISOString().slice(0,10)+'</h1><div class="g">'+o.map(function(r){return'<div class="r"><span>'+esc(r.n)+'</span><i>'+f2(r.avg)+'</i></div>'}).join("")+'</div></body></html>';dl("price-list.html",t)};
+$("pc").onclick=function(){var t=csvRow(["Fabric","Average price","Source","Meters","Total AED"]);calc().forEach(function(r){t+=csvRow([r.n,r.avg?f2(r.avg):"",r.own?"purchases":"paper list",f2(r.mt),f2(r.tot)])});dl("price-list"+($("pm").value?"-"+$("pm").value:"")+".csv",t,"text/csv")}}
+function report(){var now=new Date().toISOString().slice(0,7);
+var h='<div class="c"><h2>Month report</h2><div class="row noprint"><div><label>Month</label><input type="month" id="mo" value="'+now+'"></div><button id="rc" class="o">Export CSV</button><button id="bk" class="o">Export all purchases (CSV)</button></div><div id="rp"></div><p class="mu noprint">To print or save as PDF, use the artifact’s Export → PDF.</p></div>';
+$("v").innerHTML=h;
+function calc(){var m=$("mo").value,out=[];S.items.forEach(function(it){var l=bf(it.n).filter(function(b){return(b.dt||"").slice(0,7)===m});if(!l.length)return;
+var mt=sum(l.map(function(b){return b.mt})),tot=sum(l.map(function(b){return b.pr*b.mt}));
+out.push({n:it.n,paper:it.p,pcs:sum(l.map(function(b){return b.pcs})),mt:mt,tot:tot,avg:mt?tot/mt:sum(l.map(function(b){return b.pr}))/l.length})});return out}
+function draw(){var o=calc(),t='<div class="k"><div><span class="mu">Fabrics bought</span><b>'+o.length+'</b></div><div><span class="mu">Total meters</span><b>'+f2(sum(o.map(function(r){return r.mt})))+'</b></div><div><span class="mu">Total AED</span><b>'+f2(sum(o.map(function(r){return r.tot})))+'</b></div></div><div class="sc"><table><thead><tr><th>Fabric</th><th>Pcs</th><th>Meters</th><th>Avg price</th><th>Paper avg</th><th>Total AED</th></tr></thead><tbody>';
+o.forEach(function(r){t+='<tr><td>'+esc(r.n)+'</td><td>'+(r.pcs||"")+'</td><td>'+f2(r.mt)+'</td><td><b>'+f2(r.avg)+'</b></td><td>'+(r.paper?f2(r.paper):"—")+'</td><td>'+f2(r.tot)+'</td></tr>'});
+$("rp").innerHTML=t+(o.length?"":'<tr><td colspan="6" class="mu">No purchases in this month.</td></tr>')+'</tbody></table></div>'}
+draw();$("mo").onchange=draw;
+$("rc").onclick=function(){var o=csvRow(["Fabric","Pcs","Meters","Avg price","Paper avg","Total AED"]);calc().forEach(function(r){o+=csvRow([r.n,r.pcs,f2(r.mt),f2(r.avg),r.paper?f2(r.paper):"",f2(r.tot)])});dl("report-"+$("mo").value+".csv",o,"text/csv")};
+$("bk").onclick=function(){var t=csvRow(["Fabric","Company","Pcs","Meters","Price","Total","Date","Bill no"]);S.buys.forEach(function(b){t+=csvRow([b.f,b.co,b.pcs,b.mt,f2(b.pr),f2(b.pr*b.mt),b.dt,b.bill])});dl("all-purchases.csv",t)}}
+function route(){var h=location.hash.slice(1)||"home";nav(h);$("v").onclick=null;
+if(h==="report")report();else if(h==="list")plist();else if(h==="data")dataPage();else if(/^f\d+$/.test(h))page(+h.slice(1));else{home();$("tb").onclick=function(e){var r=e.target.closest(".it");if(!r)return;if(e.target.closest("button.qa")){$("qf").value=S.items[r.dataset.i].n;$("qc").focus();window.scrollTo(0,0);return}location.hash="f"+r.dataset.i}}}
+var sb=null,user=null,known=new Set(),kit={},busy=false,dirty=false;
+function cs(t,c){var e=$("cs");if(e){e.textContent=t;e.style.color=c||"var(--mu)"}}
+function ik(i){return JSON.stringify([i.n,i.p,i.o||0])}
+function cfg(){var c={};try{c=JSON.parse(localStorage.getItem("sbcfg")||"{}")}catch(e){}return{u:window.SUPABASE_URL||c.u||"",k:window.SUPABASE_KEY||c.k||""}}
+function box(t){$("nv").style.display="none";$("bar").style.display="none";$("v").innerHTML='<div class="c" style="max-width:420px;margin:30px auto"><h2>'+t[0]+'</h2>'+t[1]+'</div>'}
+function am(t,g){var e=$("am");if(e){e.style.color=g?"var(--g)":"var(--r)";e.textContent=t}}
+function setup(){box(["Connect to your database",'<p class="mu">Paste the Project URL and the anon (public) key from Supabase → Project Settings → API. You can also put them at the top of this file.</p><label>Project URL</label><input id="su1"><div style="height:8px"></div><label>Anon / publishable key</label><input id="sk1"><div class="row" style="margin-top:12px"><button id="ss">Save</button></div>']);
+$("ss").onclick=function(){localStorage.setItem("sbcfg",JSON.stringify({u:$("su1").value.trim(),k:$("sk1").value.trim()}));location.reload()}}
+function login(){box(["Sign in",'<label>Email</label><input id="em" type="email" autocomplete="email"><div style="height:8px"></div><label>Password</label><input id="pw" type="password" autocomplete="current-password"><div class="row" style="margin-top:12px"><button id="si">Sign in</button><button id="su" class="o">Create account</button><button id="fp" class="o">Forgot password</button></div><p class="msg" id="am"></p>']);
+$("si").onclick=async function(){var r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(r.error)am(r.error.message)};
+$("su").onclick=async function(){var r=await sb.auth.signUp({email:$("em").value.trim(),password:$("pw").value});if(r.error)am(r.error.message);else if(!r.data.session)am("Account created. Check your email to confirm it, then sign in.",1)};
+$("fp").onclick=async function(){var e=$("em").value.trim();if(!e){am("Type your email first.");return}var r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split("#")[0]});am(r.error?r.error.message:"Password reset email sent.",!r.error)}}
+function newpw(){box(["Set a new password",'<input id="np" type="password" autocomplete="new-password"><div class="row" style="margin-top:12px"><button id="sp">Save password</button></div><p class="msg" id="am"></p>']);
+$("sp").onclick=async function(){var r=await sb.auth.updateUser({password:$("np").value});if(r.error){am(r.error.message);return}var u=await sb.auth.getUser();user=u.data.user;start()}}
+async function chk(p){var r=await p;if(r.error)throw r.error;return r}
+async function fetchAll(t,cols){var out=[],from=0;for(;;){var r=await chk(sb.from(t).select(cols).order("id").range(from,from+999));out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}return out}
+async function start(){try{cs("Loading your data…");
+var it=await fetchAll("items","id,name,paper,override"),pu=await fetchAll("purchases","id,fabric,company,pcs,meters,price,bought_on,bill");
+S={items:it.map(function(r){return{id:r.id,n:r.name,p:+r.paper||0,o:+r.override||0}}),buys:pu.map(function(r){return{id:r.id,f:r.fabric,co:r.company,pcs:+r.pcs||0,mt:+r.meters||0,pr:+r.price,dt:r.bought_on||"",bill:r.bill||""}})};
+known=new Set(S.buys.map(function(b){return b.id}));kit={};S.items.forEach(function(i){kit[i.id]=ik(i)});
+$("nv").style.display="";$("bar").style.display="";$("who").textContent=user.email;cs("");route()}
+catch(e){cs("Could not load your data: "+(e.message||e)+" (did you run setup.sql?)","var(--r)")}}
+async function sync(){if(!sb||!user)return;if(busy){dirty=true;return}busy=true;dirty=false;
+try{cs("Saving…");var cur={};S.buys.forEach(function(b){cur[b.id]=1});
+var del=Array.from(known).filter(function(id){return!cur[id]}),i,j,b;
+for(i=0;i<del.length;i+=50){b=del.slice(i,i+50);await chk(sb.from("purchases").delete().in("id",b));b.forEach(function(id){known.delete(id)})}
+var ni=[],ui=[];S.items.forEach(function(it){if(!it.id)it.id=uid();if(!(it.id in kit))ni.push(it);else if(kit[it.id]!==ik(it))ui.push(it)});
+for(i=0;i<ni.length;i+=300){b=ni.slice(i,i+300);await chk(sb.from("items").insert(b.map(function(t){return{id:t.id,name:t.n,paper:t.p,override:t.o||0}})));b.forEach(function(t){kit[t.id]=ik(t)})}
+for(j=0;j<ui.length;j++){await chk(sb.from("items").update({paper:ui[j].p,override:ui[j].o||0}).eq("id",ui[j].id));kit[ui[j].id]=ik(ui[j])}
+var nb=S.buys.filter(function(x){return!known.has(x.id)});
+for(i=0;i<nb.length;i+=300){b=nb.slice(i,i+300);await chk(sb.from("purchases").insert(b.map(function(t){return{id:t.id,fabric:t.f,company:t.co,pcs:t.pcs||0,meters:t.mt||0,price:t.pr,bought_on:t.dt||null,bill:t.bill||""}})));b.forEach(function(t){known.add(t.id)})}
+cs("Saved ✓","var(--g)")}catch(e){cs("Could not save: "+(e.message||e)+". It will retry on your next change.","var(--r)")}
+busy=false;if(dirty)sync()}
+function parseCSV(t){t=t.replace(/^\ufeff/,"");var o=[],r=[],c="",q=false;for(var i=0;i<t.length;i++){var ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";o.push(r);r=[]}else c+=ch}if(c||r.length){r.push(c);o.push(r)}return o}
+function nbuy(x){return{id:uid(),f:String(x.f||"").trim().toUpperCase(),co:String(x.co||"").trim().toUpperCase(),pcs:+x.pcs||0,mt:+x.mt||0,pr:parseFloat(x.pr),dt:/^\d{4}-\d{2}-\d{2}$/.test(x.dt||"")?x.dt:"",bill:String(x.bill||"").trim()}}
+function dataPage(){$("v").innerHTML='<div class="c"><h2>Export</h2><p class="mu">Download your data any time as a backup.</p><div class="row"><button id="ej">Export all data (JSON)</button><button id="ec" class="o">Export purchases (CSV)</button></div></div><div class="c"><h2>Import</h2><p class="mu">Choose a .json file (full backup such as fabric-data.json) or a .csv file of purchases (Fabric, Company, Pcs, Meters, Price, Total, Date, Bill no).</p><div class="row"><div><label>File</label><input type="file" id="if" accept=".json,.csv"></div><div><label>Mode</label><select id="im"><option value="add">Add to my existing data</option><option value="rep">Replace my existing data</option></select></div><button id="ib">Import</button></div><p class="msg" id="ig"></p><p class="mu">JSON replace = everything (fabrics, prices, purchases). CSV replace = purchases only. Importing the same file twice with “Add” creates duplicates.</p></div>';
+function msg(t,g){var e=$("ig");e.style.color=g?"var(--g)":"var(--r)";e.textContent=t}
+$("ej").onclick=function(){dl("fabric-data.json",JSON.stringify({version:1,items:S.items.map(function(i){return{n:i.n,p:i.p,o:i.o||0}}),buys:S.buys.map(function(b){return{f:b.f,co:b.co,pcs:b.pcs,mt:b.mt,pr:b.pr,dt:b.dt,bill:b.bill}})}))};
+$("ec").onclick=function(){var t=csvRow(["Fabric","Company","Pcs","Meters","Price","Total","Date","Bill no"]);S.buys.forEach(function(b){t+=csvRow([b.f,b.co,b.pcs,b.mt,f2(b.pr),f2(b.pr*b.mt),b.dt,b.bill])});dl("all-purchases.csv",t)};
+$("ib").onclick=async function(){var f=$("if").files[0];if(!f){msg("Choose a file first.");return}
+try{var t=await f.text(),it=[],bu=[],isJ=/\.json$/i.test(f.name),rep=$("im").value==="rep";
+if(isJ){var d=JSON.parse(t);it=(d.items||[]).map(function(x){return{n:String(x.n).trim().toUpperCase(),p:+x.p||0,o:+x.o||0}});bu=(d.buys||[]).map(nbuy)}
+else{var rows=parseCSV(t);rows.shift();bu=rows.filter(function(r){return r[0]}).map(function(r){return nbuy({f:r[0],co:r[1],pcs:r[2],mt:r[3],pr:r[4],dt:r[6],bill:r[7]})})}
+bu=bu.filter(function(b){return b.f&&b.co&&b.pr>=0});
+if(rep&&!confirm("Replace "+(isJ?"ALL your data":"all your purchases")+" with this file?"))return;
+msg("Importing "+bu.length+" purchases…",1);clearTimeout(tm);
+if(rep){await chk(sb.from("purchases").delete().eq("user_id",user.id));known=new Set();S.buys=[];if(isJ){await chk(sb.from("items").delete().eq("user_id",user.id));kit={};S.items=[]}}
+it.forEach(function(x){var e=S.items.filter(function(y){return y.n===x.n})[0];if(!e)S.items.push({id:uid(),n:x.n,p:x.p,o:x.o});else{if(!e.p&&x.p)e.p=x.p;if(!e.o&&x.o)e.o=x.o}});
+var have={};S.items.forEach(function(y){have[y.n]=1});
+bu.forEach(function(b){if(!have[b.f]){have[b.f]=1;S.items.push({id:uid(),n:b.f,p:0,o:0})}S.buys.push(b)});
+await sync();msg("Done: "+bu.length+" purchases imported, "+S.items.length+" fabrics in total.",1)}
+catch(e){msg("Import failed: "+(e.message||e))}}}
+async function boot(){var c=cfg();if(!c.u||!c.k||!window.supabase){setup();return}
+sb=supabase.createClient(c.u,c.k);$("so").onclick=function(e){e.preventDefault();sb.auth.signOut()};
+sb.auth.onAuthStateChange(function(ev,s){if(ev==="PASSWORD_RECOVERY"){setTimeout(newpw,0);return}
+if(s&&s.user){if(!user||user.id!==s.user.id){user=s.user;setTimeout(start,0)}}else if(ev==="SIGNED_OUT"){user=null;S={items:[],buys:[]};setTimeout(login,0)}});
+var r=await sb.auth.getSession();if(!r.data.session)login()}
+window.onhashchange=function(){if(user)route()};boot();
+</script></body></html>
