@@ -3,7 +3,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fabric Price Tracker</title>
 <script>window.SUPABASE_URL="https://jwshoxlzigoxbaianxmb.supabase.co";window.SUPABASE_KEY="sb_publishable_JO2F8L8IqN4FQ3Q3xIVmfw_s3nlA3a1";</script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://jwshoxlzigoxbaianxmb.supabase.co" crossorigin>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#faf7f2;--card:#fff;--tx:#1f1b16;--mu:#756d62;--bd:#e6dfd3;--ac:#8a5a2b;--g:#1d7a46;--r:#b3321f}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#17140f;--card:#221e17;--tx:#f1ebe0;--mu:#a29886;--bd:#3a3326;--ac:#d9a066;--g:#5fd08c;--r:#ff8672}}
@@ -39,8 +40,8 @@ tr.m{cursor:pointer}tr.m:hover{background:var(--bg)}
 @media print{.g3{grid-template-columns:repeat(3,1fr)!important}#cs{display:none}.nav,button,.noprint{display:none!important}}
 </style></head><body><div class="w">
 <h1>Fabric Price Tracker</h1>
-<div id="bar" class="mu" style="display:none;margin-bottom:6px"><span id="who"></span> · <a href="#" id="so">Sign out</a></div><div class="nav" id="nv" style="display:none"><a href="#home" id="n1">All fabrics</a><a href="#list" id="n3">Price list</a><a href="#report" id="n2">Month report</a><a href="#data" id="n4">Import / Export</a></div>
-<div id="cs" class="mu" style="margin-bottom:8px"></div><div id="v"></div></div>
+<div id="bar" class="mu" style="display:none;margin-bottom:6px"><span id="who"></span> · <a href="#" id="cp">Change password</a> · <a href="#" id="so">Sign out</a></div><div class="nav" id="nv" style="display:none"><a href="#home" id="n1">All fabrics</a><a href="#list" id="n3">Price list</a><a href="#report" id="n2">Month report</a><a href="#data" id="n4">Import / Export</a></div>
+<div id="cs" class="mu" style="margin-bottom:8px">Loading…</div><div id="v"></div></div>
 <script>
 var S={items:[],buys:[]},tm=null;
 function uid(){return crypto.randomUUID()}
@@ -123,7 +124,7 @@ $("rc").onclick=function(){var o=csvRow(["Fabric","Pcs","Meters","Avg price","Pa
 $("bk").onclick=function(){var t=csvRow(["Fabric","Company","Pcs","Meters","Price","Total","Date","Bill no"]);S.buys.forEach(function(b){t+=csvRow([b.f,b.co,b.pcs,b.mt,f2(b.pr),f2(b.pr*b.mt),b.dt,b.bill])});dl("all-purchases.csv",t)}}
 function route(){var h=location.hash.slice(1)||"home";nav(h);$("v").onclick=null;
 if(h==="report")report();else if(h==="list")plist();else if(h==="data")dataPage();else if(/^f\d+$/.test(h))page(+h.slice(1));else{home();$("tb").onclick=function(e){var r=e.target.closest(".it");if(!r)return;if(e.target.closest("button.qa")){$("qf").value=S.items[r.dataset.i].n;$("qc").focus();window.scrollTo(0,0);return}location.hash="f"+r.dataset.i}}}
-var sb=null,user=null,known=new Set(),kit={},busy=false,dirty=false;
+var rec=false,authMsg="",sb=null,user=null,known=new Set(),kit={},busy=false,dirty=false;
 function cs(t,c){var e=$("cs");if(e){e.textContent=t;e.style.color=c||"var(--mu)"}}
 function ik(i){return JSON.stringify([i.n,i.p,i.o||0])}
 function cfg(){var c={};try{c=JSON.parse(localStorage.getItem("sbcfg")||"{}")}catch(e){}return{u:window.SUPABASE_URL||c.u||"",k:window.SUPABASE_KEY||c.k||""}}
@@ -131,16 +132,20 @@ function box(t){$("nv").style.display="none";$("bar").style.display="none";$("v"
 function am(t,g){var e=$("am");if(e){e.style.color=g?"var(--g)":"var(--r)";e.textContent=t}}
 function setup(){box(["Connect to your database",'<p class="mu">Paste the Project URL and the anon (public) key from Supabase → Project Settings → API. You can also put them at the top of this file.</p><label>Project URL</label><input id="su1"><div style="height:8px"></div><label>Anon / publishable key</label><input id="sk1"><div class="row" style="margin-top:12px"><button id="ss">Save</button></div>']);
 $("ss").onclick=function(){localStorage.setItem("sbcfg",JSON.stringify({u:$("su1").value.trim(),k:$("sk1").value.trim()}));location.reload()}}
-function login(){box(["Sign in",'<label>Email</label><input id="em" type="email" autocomplete="email"><div style="height:8px"></div><label>Password</label><input id="pw" type="password" autocomplete="current-password"><div class="row" style="margin-top:12px"><button id="si">Sign in</button><button id="su" class="o">Create account</button><button id="fp" class="o">Forgot password</button></div><p class="msg" id="am"></p>']);
+function login(){box(["Sign in",'<label>Email</label><input id="em" type="email" autocomplete="email"><div style="height:8px"></div><label>Password</label><input id="pw" type="password" autocomplete="current-password"><div class="row" style="margin-top:12px"><button id="si">Sign in</button><button id="su" class="o">Create account</button><button id="fp" class="o">Forgot password</button></div><p class="msg" id="am"></p>']);if(authMsg){am(authMsg);authMsg=""}
 $("si").onclick=async function(){var r=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});if(r.error)am(r.error.message)};
 $("su").onclick=async function(){var r=await sb.auth.signUp({email:$("em").value.trim(),password:$("pw").value});if(r.error)am(r.error.message);else if(!r.data.session)am("Account created. Check your email to confirm it, then sign in.",1)};
 $("fp").onclick=async function(){var e=$("em").value.trim();if(!e){am("Type your email first.");return}var r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split("#")[0]});am(r.error?r.error.message:"Password reset email sent.",!r.error)}}
-function newpw(){box(["Set a new password",'<input id="np" type="password" autocomplete="new-password"><div class="row" style="margin-top:12px"><button id="sp">Save password</button></div><p class="msg" id="am"></p>']);
-$("sp").onclick=async function(){var r=await sb.auth.updateUser({password:$("np").value});if(r.error){am(r.error.message);return}var u=await sb.auth.getUser();user=u.data.user;start()}}
+function newpw(inApp){box(["Set a new password",'<label>New password</label><input id="np" type="password" autocomplete="new-password"><div style="height:8px"></div><label>Type it again</label><input id="np2" type="password" autocomplete="new-password"><div class="row" style="margin-top:12px"><button id="sp">Save password</button>'+(inApp?'<button id="cx" class="o">Cancel</button>':'')+'</div><p class="msg" id="am"></p>']);
+function back(){if(S.items.length||S.buys.length){$("nv").style.display="";$("bar").style.display="";cs("");route()}else start()}
+if(inApp)$("cx").onclick=back;
+$("sp").onclick=async function(){var a=$("np").value;if(a.length<6){am("Use at least 6 characters.");return}if(a!==$("np2").value){am("The two passwords do not match.");return}
+$("sp").disabled=true;am("Saving…",1);var r=await sb.auth.updateUser({password:a});$("sp").disabled=false;if(r.error){am(r.error.message);return}
+rec=false;var u=await sb.auth.getUser();user=u.data.user;cs("Password changed ✓","var(--g)");back()}}
 async function chk(p){var r=await p;if(r.error)throw r.error;return r}
 async function fetchAll(t,cols){var out=[],from=0;for(;;){var r=await chk(sb.from(t).select(cols).order("id").range(from,from+999));out=out.concat(r.data);if(r.data.length<1000)break;from+=1000}return out}
 async function start(){try{cs("Loading your data…");
-var it=await fetchAll("items","id,name,paper,override"),pu=await fetchAll("purchases","id,fabric,company,pcs,meters,price,bought_on,bill");
+var both=await Promise.all([fetchAll("items","id,name,paper,override"),fetchAll("purchases","id,fabric,company,pcs,meters,price,bought_on,bill")]),it=both[0],pu=both[1];
 S={items:it.map(function(r){return{id:r.id,n:r.name,p:+r.paper||0,o:+r.override||0}}),buys:pu.map(function(r){return{id:r.id,f:r.fabric,co:r.company,pcs:+r.pcs||0,mt:+r.meters||0,pr:+r.price,dt:r.bought_on||"",bill:r.bill||""}})};
 known=new Set(S.buys.map(function(b){return b.id}));kit={};S.items.forEach(function(i){kit[i.id]=ik(i)});
 $("nv").style.display="";$("bar").style.display="";$("who").textContent=user.email;cs("");route()}
@@ -177,10 +182,13 @@ var have={};S.items.forEach(function(y){have[y.n]=1});
 bu.forEach(function(b){if(!have[b.f]){have[b.f]=1;S.items.push({id:uid(),n:b.f,p:0,o:0})}S.buys.push(b)});
 await sync();msg("Done: "+bu.length+" purchases imported, "+S.items.length+" fabrics in total.",1)}
 catch(e){msg("Import failed: "+(e.message||e))}}}
-async function boot(){var c=cfg();if(!c.u||!c.k||!window.supabase){setup();return}
-sb=supabase.createClient(c.u,c.k);$("so").onclick=function(e){e.preventDefault();sb.auth.signOut()};
-sb.auth.onAuthStateChange(function(ev,s){if(ev==="PASSWORD_RECOVERY"){setTimeout(newpw,0);return}
-if(s&&s.user){if(!user||user.id!==s.user.id){user=s.user;setTimeout(start,0)}}else if(ev==="SIGNED_OUT"){user=null;S={items:[],buys:[]};setTimeout(login,0)}});
-var r=await sb.auth.getSession();if(!r.data.session)login()}
-window.onhashchange=function(){if(user)route()};boot();
+async function boot(){var c=cfg(),hp=new URLSearchParams(location.hash.slice(1)),qp=new URLSearchParams(location.search);
+if(hp.get("type")==="recovery"||qp.get("type")==="recovery")rec=true;
+var er=hp.get("error_description")||qp.get("error_description");if(er){authMsg=er.replace(/\+/g," ")+". Ask for a new reset email below.";history.replaceState(null,"",location.pathname+location.search.replace(/[?&](error|error_code|error_description)=[^&]*/g,""))}
+if(!c.u||!c.k||!window.supabase){setup();return}
+sb=supabase.createClient(c.u,c.k);$("so").onclick=function(e){e.preventDefault();sb.auth.signOut()};$("cp").onclick=function(e){e.preventDefault();newpw(true)};
+sb.auth.onAuthStateChange(function(ev,s){if(ev==="PASSWORD_RECOVERY"){rec=true;if(s)user=s.user;setTimeout(newpw,0);return}
+if(s&&s.user){if(rec){user=s.user;return}if(!user||user.id!==s.user.id){user=s.user;setTimeout(start,0)}}else if(ev==="SIGNED_OUT"){user=null;S={items:[],buys:[]};setTimeout(login,0)}});
+var r=await sb.auth.getSession();if(!r.data.session){if(rec)authMsg=authMsg||"This reset link did not work. Ask for a new one below.";rec=false;login()}else if(rec)newpw()}
+window.onhashchange=function(){if(user&&!rec)route()};document.addEventListener("DOMContentLoaded",boot);
 </script></body></html>
