@@ -55,6 +55,7 @@ function stats(l){var by={};l.forEach(function(p){(by[p.co]=by[p.co]||[]).push(p
 var cs=Object.keys(by).map(function(c){return{co:c,avg:sum(by[c])/by[c].length,n:by[c].length}}).sort(function(a,b){return a.avg-b.avg});
 return cs.length?{cs:cs,avg:sum(cs.map(function(c){return c.avg}))/cs.length,lo:cs[0],hi:cs[cs.length-1]}:null}
 function dl(name,txt){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([(/\.csv$/.test(name)?"\ufeff":"")+txt],{type:"text/plain"}));a.download=name;document.body.appendChild(a);a.click();a.remove()}
+function loadPdf(){if(window.jspdf)return Promise.resolve();return new Promise(function(ok,no){var e=document.createElement("script");e.src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js";e.onload=ok;e.onerror=function(){no(new Error("check your internet connection"))};document.head.appendChild(e)})}
 function csvRow(a){return a.map(function(v){return'"'+String(v).replace(/"/g,'""')+'"'}).join(",")+"\n"}
 function nav(h){$("n1").className=h==="home"||h[0]==="f"?"on":"";$("n2").className=h==="report"?"on":"";$("n3").className=h==="list"?"on":"";$("n4").className=h==="data"?"on":""}
 function dlists(){var c=[];S.buys.forEach(function(p){if(c.indexOf(p.co)<0)c.push(p.co)});
@@ -99,16 +100,25 @@ lc=co;ld=$("dt").value;S.buys.push({id:uid(),f:it.n,co:co,pcs:parseFloat($("pc")
 $("v").onclick=function(e){var b=e.target.closest("button[data-id]");if(b){S.buys=S.buys.filter(function(p){return String(p.id)!==b.dataset.id});sv();page(i)}};
 $("ce").onclick=function(){var o=csvRow(["Company","Pcs","Meters","Price","Total","Date","Bill no"]);l.forEach(function(b){o+=csvRow([b.co,b.pcs,b.mt,f2(b.pr),f2(b.pr*b.mt),b.dt,b.bill])});dl(it.n+".csv",o,"text/csv")}}
 function plist(){
-$("v").innerHTML='<div class="c"><h2>Price list</h2><div class="row noprint"><div><label>Month (empty = all time)</label><input type="month" id="pm"></div><button id="pc" class="o">Export CSV</button><button id="pp" class="o">Download printable list</button></div><div id="pl" style="margin-top:12px"></div><p class="mu noprint">Price = average price paid (total AED ÷ meters). Grey = from your paper list, no purchases in this period. Price list: use “Download printable list”, open the file and press Print (compact, 3 columns, fits one A4 page). You can also use the artifact’s Export → PDF.</p></div>';
+$("v").innerHTML='<div class="c"><h2>Price list</h2><div class="row noprint"><div><label>Month (empty = all time)</label><input type="month" id="pm"></div><button id="pc" class="o">Export CSV</button><button id="pp" class="o">Download PDF</button></div><div id="pl" style="margin-top:12px"></div><p class="mu noprint">Price = average price paid (total AED ÷ meters). Grey = from your paper list, no purchases in this period. Price list: use “Download PDF”, open the file and press Print (A4, 3 columns).</p></div>';
 function calc(){var m=$("pm").value;return S.items.map(function(it){var l=bf(it.n).filter(function(b){return!m||(b.dt||"").slice(0,7)===m});
 var mt=sum(l.map(function(b){return b.mt})),tot=sum(l.map(function(b){return b.pr*b.mt}));
 var avg=it.o>0?it.o:l.length?(mt?tot/mt:sum(l.map(function(b){return b.pr}))/l.length):it.p;
 return{n:it.n,avg:avg,own:l.length>0||it.o>0,mt:mt,tot:tot}})}
 function draw(){var o=calc();$("pl").innerHTML='<div class="g3">'+o.map(function(r,i){return'<div class="it"><span class="nm"><span class="mu">'+(i+1)+'</span> <b>'+esc(r.n)+'</b></span><span class="pv'+(r.own?"":" mu")+'">'+(r.avg?f2(r.avg):"—")+'</span>'+'</div>'}).join("")+'</div>'}
 draw();$("pm").onchange=draw;
-$("pp").onclick=function(){var o=calc(),m=$("pm").value||"all time";
-var o=o.filter(function(r){return r.avg>0});
-var t='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Price list</title><style>@page{size:A4;margin:8mm}body{font:11px/1.25 Arial,sans-serif;margin:0}h1{font-size:13px;margin:0 0 6px}.g{columns:3;column-gap:14px}.r{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #ddd;padding:1px 0;break-inside:avoid}.r i{font-style:normal;font-weight:bold}</style></head><body><h1>Price list · '+m+' · '+new Date().toISOString().slice(0,10)+'</h1><div class="g">'+o.map(function(r){return'<div class="r"><span>'+esc(r.n)+'</span><i>'+f2(r.avg)+'</i></div>'}).join("")+'</div></body></html>';dl("price-list.html",t)};
+$("pp").onclick=async function(){var btn=$("pp"),o=calc().filter(function(r){return r.avg>0}),m=$("pm").value||"all time";
+btn.disabled=true;btn.textContent="Making PDF…";
+try{await loadPdf();var doc=new jspdf.jsPDF({unit:"mm",format:"a4"}),W=210,H=297,M=8,G=5,cw=(W-2*M-2*G)/3,rh=3.7,top=M+9,rows=Math.floor((H-top-M)/rh),per=rows*3,pages=Math.max(1,Math.ceil(o.length/per));
+for(var pg=0;pg<pages;pg++){if(pg)doc.addPage();doc.setFont("helvetica","bold");doc.setFontSize(11);doc.text("Price list · "+m+" · "+new Date().toISOString().slice(0,10),M,M+4);
+doc.setFont("helvetica","normal");doc.setFontSize(7);doc.text("Page "+(pg+1)+" of "+pages,W-M,M+4,{align:"right"});doc.setFontSize(8);doc.setDrawColor(220);
+o.slice(pg*per,(pg+1)*per).forEach(function(r,i){var c=Math.floor(i/rows),x=M+c*(cw+G),y=top+(i%rows)*rh,pr=f2(r.avg);
+doc.setFont("helvetica","bold");var pw=doc.getTextWidth(pr);doc.text(pr,x+cw,y,{align:"right"});
+doc.setFont("helvetica","normal");var nm=String(r.n);while(nm.length>1&&doc.getTextWidth(nm)>cw-pw-2)nm=nm.slice(0,-1);if(nm!==String(r.n))nm=nm.slice(0,-1)+"…";
+doc.text(nm,x,y);doc.line(x,y+1,x+cw,y+1)})}
+doc.save("price-list"+($("pm").value?"-"+$("pm").value:"")+".pdf")}
+catch(e){alert("Could not make the PDF: "+(e.message||e))}
+btn.disabled=false;btn.textContent="Download PDF"};
 $("pc").onclick=function(){var t=csvRow(["Fabric","Average price","Source","Meters","Total AED"]);calc().forEach(function(r){t+=csvRow([r.n,r.avg?f2(r.avg):"",r.own?"purchases":"paper list",f2(r.mt),f2(r.tot)])});dl("price-list"+($("pm").value?"-"+$("pm").value:"")+".csv",t,"text/csv")}}
 function report(){var now=new Date().toISOString().slice(0,7);
 var h='<div class="c"><h2>Month report</h2><div class="row noprint"><div><label>Month</label><input type="month" id="mo" value="'+now+'"></div><button id="rc" class="o">Export CSV</button><button id="bk" class="o">Export all purchases (CSV)</button></div><div id="rp"></div><p class="mu noprint">To print or save as PDF, use the artifact’s Export → PDF.</p></div>';
